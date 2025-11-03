@@ -1,26 +1,43 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import AdminPanel from "./pages/AdminPanel";
+import TournamentView from "./pages/TournamentView";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
-function App() {
+
+export default function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <AuthProvider>
+    <BrowserRouter>
+      <Routes>
+        {/* Public */}
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/tournament/:id" element={<TournamentView />} />
+
+        {/* Admin-only */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminPanel />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Tournament editing for Admin + Scorekeeper */}
+        <Route
+          path="/tournament/:id/edit"
+          element={
+            <ProtectedRoute allowedRoles={["admin", "scorekeeper"]}>
+              <TournamentView />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+    </AuthProvider>
   );
 }
-
-export default App;
